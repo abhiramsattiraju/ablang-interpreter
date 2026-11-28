@@ -33,7 +33,3 @@
   - Mixed `print` statements and stand-alone expressions in the then-block
   - Nested indents
   - Multiple lines in the then-block
-
-## Organisation
-
-- Fix the naming convention mess for node types and token types.
