@@ -10,7 +10,6 @@
 
 ## `let` statement
 
-- More extensive testing for variable referencing
 - Defining two variables with the same name in nested and sister scopes
 - Update the documentation
 
