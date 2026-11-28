@@ -1,9 +1,17 @@
 # TODO
 
+## Strings
+
+- Support for single quote strings
+
+## `print` statement
+
+- Printing a bracketed expression without a space between `print` and the expression
+
 ## `let` statement
 
-- Read runner_let.test.ts and check for anything fishy
-- Update `program.abl`
+- More extensive testing for variable referencing
+- Defining two variables with the same name in nested and sister scopes
 - Update the documentation
 
 ## Error handling
@@ -12,7 +20,6 @@
 - Handle trailing whitespace on a blank line between lines of code
 - Fail gracefully at unexpected indent
 - Internal error if there is an unexpected indent in the then-block
-- Support single quote strings
 
 ## Naming
 
