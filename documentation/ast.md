@@ -27,8 +27,10 @@ Node type constants are defined in [src/abparser/ast_node_types.ts](file:///home
 | `NODE_TYPE_STRING` | `3` | String literal. |
 | `NODE_TYPE_OPERATOR` | `4` | Operator token node used internally during parsing. |
 | `NODE_TYPE_PRINT_STATEMENT` | `5` | Print statement whose `value` is an expression `Node`. |
-| `NODE_TYPE_BOOLEAN` | `6` | Boolean literal (`true` or `false`). |
+| `NODE_TYPE_BOOLEAN` | `6` | Boolean literal (`True` or `False`). |
 | `NODE_TYPE_IF_STATEMENT` | `7` | `if` statement whose `value` is an `IfStatement` object. |
+| `NODE_TYPE_ASSIGNMENT_STATEMENT` | `8` | `let` assignment whose `value` is an `AssignmentStatement` object. |
+| `NODE_TYPE_NAME` | `9` | Name token represented internally while parsing. |
 
 ### Node Type Details
 
@@ -104,6 +106,43 @@ Node {
     }
 }
 ```
+
+#### Let Assignment Node (`NODE_TYPE_ASSIGNMENT_STATEMENT` = 8)
+A `let` statement assigns the result of an expression to a name. The node's `value` is an `AssignmentStatement` containing the target name and an expression node.
+
+```ablang
+let total = (base + 5) * 2
+```
+
+```typescript
+Node {
+    type: 8, // NODE_TYPE_ASSIGNMENT_STATEMENT
+    value: AssignmentStatement {
+        name: "total",
+        expression: Node {
+            type: 1, // NODE_TYPE_EXPRESSION
+            value: [ /* Operations representing (base + 5) * 2 */ ]
+        }
+    }
+}
+```
+
+The expression is evaluated when the statement runs, not when it is parsed. Variable references in the expression are resolved using the current scope at that time. For example, `let next = current + 1` reads the current value of `current`.
+
+#### Let Statements and Scope
+At the top level, assignments are stored in the program environment. Each executed `if` body creates a child scope. Names are looked up in the current scope first, then in its parent scopes, so a block can read variables declared outside it. An assignment inside a block writes to that block's scope; if it uses an existing outer name, it shadows that name locally without changing the outer value. Variables declared inside a block are not visible after leaving that block.
+
+If a variable reference cannot be found in the current scope or any parent scope, execution raises a runtime error identifying the undefined variable. A name shadowed in an inner scope is not an error: references there resolve to the inner binding, while references outside that block continue to resolve to the outer binding.
+
+```ablang
+let value = 2
+if True:
+    let value = value + 3
+    print value
+print value
+```
+
+This prints `5` inside the block and `2` afterward; the inner assignment shadows rather than mutates the outer binding.
 
 ---
 

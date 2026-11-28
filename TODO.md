@@ -8,10 +8,6 @@
 
 - Printing a bracketed expression without a space between `print` and the expression
 
-## `let` statement
-
-- Update the documentation
-
 ## Error handling
 
 - Handle trailing whitespace at EOL
