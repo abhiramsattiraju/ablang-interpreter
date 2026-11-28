@@ -130,8 +130,67 @@ describe("Runner: let statements", () => {
         expect(env.has("y")).toBe(false);
     });
 
+    it("Should allow the same name in nested scopes without changing the outer value", () => {
+        const { env, output } = runSource(
+`let a = 1
+if True:
+    let a = 2
+    if True:
+        let a = 3
+        print a
+    print a
+print a
+`
+        );
+        expect(output).toEqual(["3", "2", "1"]);
+        expect(env.get("a")).toBe(1);
+    });
+
+    it("Should allow the same name in sister scopes", () => {
+        const { env, output } = runSource(
+`let a = 0
+if True:
+    let a = 1
+    print a
+if True:
+    let a = 2
+    print a
+print a
+`
+        );
+        expect(output).toEqual(["1", "2", "0"]);
+        expect(env.get("a")).toBe(0);
+    });
+
+    it("Should not let a sister scope read a variable defined in another sister scope", () => {
+        expect(() =>
+            runSource(
+`if True:
+    let a = 1
+if True:
+    print a`)
+        ).toThrow(/Undefined variable/);
+    });
+
+    it("Should resolve a sister-scope initializer from the outer scope, not the other sister", () => {
+        const { output } = runSource(
+`let a = 5
+if True:
+    let a = 1
+if True:
+    let a = a + 2
+    print a
+`
+        );
+        expect(output).toEqual(["7"]);
+    });
+
     it("Should not run assignments in a false if block", () => {
-        const { env } = runSource("let a = 1\nif a == 2:\n    let b = 5\n");
+        const { env } = runSource(
+`let a = 1
+if a == 2:
+    let b = 5
+`);
         expect(env.has("b")).toBe(false);
     });
 
