@@ -91,7 +91,11 @@ describe("Let statement: complex expressions", () => {
     });
 
     it("Should not let an expression run past the end of its line", () => {
-        const ast = parse(lex("let a = 1 + 2 * 3\nlet b = (4 - 1) / 3\n"));
+        const ast = parse(lex(
+`let a = 1 + 2 * 3
+let b = (4 - 1) / 3
+`
+        ));
         expect(ast.length).toBe(2);
         expect(ast[0].value.name).toBe("a");
         expect(ast[1].value.name).toBe("b");

@@ -152,7 +152,10 @@ describe("Main lexer Tests", () => {
     });
 
     it("Should lex if-statements", () => {
-        const tokens = lex('if x > 0:\n    print("Positive")');
+        const tokens = lex(
+`if x > 0:
+    print("Positive")`
+        );
 
         expect(tokens).toEqual([
             new Token(tokenTypes.TOKEN_TYPE_KEYWORD, "if"),
@@ -183,7 +186,8 @@ describe("Lexer whitespace tests", () => {
             new Token(tokenTypes.TOKEN_TYPE_ROUND_BRACKET, ")"),
         ]);
 
-        const tokens2 = lex("123\t\n\r  45  \t 6");
+        const tokens2 = lex(`123\t
+\r  45  \t 6`);
         expect(tokens2).toEqual([
             new Token(tokenTypes.TOKEN_TYPE_NUMBER, 123),
             new Token(tokenTypes.TOKEN_TYPE_NEWLINE, "\n"),
@@ -205,13 +209,17 @@ describe("Lexer whitespace tests", () => {
     });
 
     it("Should handle edge cases of only whitespace", () => {
-        let tokens = lex(" \t\n\r ");
+        let tokens = lex(` \t
+\r `);
         expect(tokens).toEqual([new Token(tokenTypes.TOKEN_TYPE_NEWLINE, "\n")]);
 
         tokens = lex(" \t\r ");
         expect(tokens).toEqual([]);
 
-        tokens = lex(" \t \n\r\t\n  \n ");
+        tokens = lex(` \t 
+\r\t
+  
+ `);
         expect(tokens).toEqual([
             new Token(tokenTypes.TOKEN_TYPE_NEWLINE, "\n"),
             new Token(tokenTypes.TOKEN_TYPE_NEWLINE, "\n"),
@@ -220,12 +228,16 @@ describe("Lexer whitespace tests", () => {
     });
 
     it("Should handle single newline characters", () => {
-        const tokens = lex("\n");
+        const tokens = lex(`
+`);
         expect(tokens).toEqual([new Token(tokenTypes.TOKEN_TYPE_NEWLINE, "\n")]);
     });
 
     it("Should handle multiple newline characters", () => {
-        const tokens = lex("\n\n\n");
+        const tokens = lex(`
+
+
+`);
         expect(tokens).toEqual([
             new Token(tokenTypes.TOKEN_TYPE_NEWLINE, "\n"),
             new Token(tokenTypes.TOKEN_TYPE_NEWLINE, "\n"),
@@ -234,7 +246,9 @@ describe("Lexer whitespace tests", () => {
     });
 
     it("Should handle newlines at the beginning and end of input", () => {
-        const tokens = lex("\n1 + 2\n");
+        const tokens = lex(`
+1 + 2
+`);
         expect(tokens).toEqual([
             new Token(tokenTypes.TOKEN_TYPE_NEWLINE, "\n"),
             new Token(tokenTypes.TOKEN_TYPE_NUMBER, 1),
@@ -245,7 +259,9 @@ describe("Lexer whitespace tests", () => {
     });
 
     it("Should handle multiple adjacent newlines", () => {
-        const tokens = lex("1 + 2\n\n3 * 4");
+        const tokens = lex(`1 + 2
+
+3 * 4`);
         expect(tokens).toEqual([
             new Token(tokenTypes.TOKEN_TYPE_NUMBER, 1),
             new Token(tokenTypes.TOKEN_TYPE_OPERATOR, "+"),
@@ -259,12 +275,15 @@ describe("Lexer whitespace tests", () => {
     });
 
     it("Should handle newlines in string literals", () => {
-        const tokens = lex('"hello\nworld"');
-        expect(tokens).toEqual([new Token(tokenTypes.TOKEN_TYPE_STRING, "hello\nworld")]);
+        const tokens = lex(`"hello
+world"`);
+        expect(tokens).toEqual([new Token(tokenTypes.TOKEN_TYPE_STRING, `hello
+world`)]);
     });
 
     it("Should handle programs without a blank line at the end", () => {
-        const tokens = lex("1 + 2\n3 * 4");
+        const tokens = lex(`1 + 2
+3 * 4`);
         expect(tokens).toEqual([
             new Token(tokenTypes.TOKEN_TYPE_NUMBER, 1),
             new Token(tokenTypes.TOKEN_TYPE_OPERATOR, "+"),
@@ -281,15 +300,17 @@ describe("Lexer whitespace tests", () => {
         expect(tokens).toEqual([]);
     });
     it("Should throw a syntax error for mixed spaces and tabs in indentation", () => {
-        expect(() => lex("if 1 > 0:\n \tprint 1")).toThrow(Error);
-        expect(() => lex("if 1 > 0:\n\t print 1")).toThrow(Error);
+        expect(() => lex(`if 1 > 0:
+ \tprint 1`)).toThrow(Error);
+        expect(() => lex(`if 1 > 0:
+\t print 1`)).toThrow(Error);
     });
 
     it("Should throw a syntax error for mismatched dedent (unindent)", () => {
-        expect(() => lex([
-            "if 1 > 0:",
-            "    print 1",
-            "  print 2"
-        ].join('\n'))).toThrow(Error);
+        expect(() => lex(
+`if 1 > 0:
+    print 1
+  print 2`
+        )).toThrow(Error);
     });
 });

@@ -64,7 +64,11 @@ describe("Let statement: parser", () => {
     });
 
     it("Should parse consecutive assignments", () => {
-        const ast = parse(lex("let a = 1\nlet b = 2\n"));
+        const ast = parse(lex(
+`let a = 1
+let b = 2
+`
+        ));
         expect(ast.length).toBe(2);
         expect(ast[0].value.name).toBe("a");
         expect(ast[1].value.name).toBe("b");
@@ -72,7 +76,11 @@ describe("Let statement: parser", () => {
     });
 
     it("Should parse an assignment inside an if block", () => {
-        const ast = parse(lex("if 1 == 1:\n    let x = 3\n"));
+        const ast = parse(lex(
+`if 1 == 1:
+    let x = 3
+`
+        ));
         const body = ast[0].value.body;
         expect(body.length).toBe(1);
         expect(body[0].type).toBe(NODE_TYPE_ASSIGNMENT_STATEMENT);
@@ -91,7 +99,10 @@ describe("Let statement: parser", () => {
 
     it("Should throw a syntax error if the expression is missing", () => {
         expect(() => parse(lex("let i ="))).toThrow(/Syntax error/);
-        expect(() => parse(lex("let i =\n"))).toThrow(/Syntax error/);
+        expect(() => parse(lex(
+`let i =
+`
+        ))).toThrow(/Syntax error/);
     });
 
     it("Should throw a syntax error if the value is not an expression", () => {

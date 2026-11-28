@@ -33,7 +33,10 @@ describe("Runner: let statements", () => {
 
     it("Should respect operator precedence and parentheses", () => {
         const { env } = runSource(
-            "let x = 2 + 3 * 4\nlet y = (2 + 3) * 4\nlet z = 10 / 2 + 3\n"
+`let x = 2 + 3 * 4
+let y = (2 + 3) * 4
+let z = 10 / 2 + 3
+`
         );
         expect(env.get("x")).toBe(14);
         expect(env.get("y")).toBe(20);
@@ -41,14 +44,22 @@ describe("Runner: let statements", () => {
     });
 
     it("Should evaluate same-precedence operators left to right", () => {
-        const { env } = runSource("let x = 8 - 3 - 2\nlet y = 20 / 5 / 2\n");
+        const { env } = runSource(
+`let x = 8 - 3 - 2
+let y = 20 / 5 / 2
+`
+        );
         expect(env.get("x")).toBe(3);
         expect(env.get("y")).toBe(2);
     });
 
     it("Should resolve variables recursively inside nested expressions", () => {
         const { env } = runSource(
-            "let x = 4\nlet y = x + 2\nlet x = x * 2\nlet z = (x + y) / 2\n"
+`let x = 4
+let y = x + 2
+let x = x * 2
+let z = (x + y) / 2
+`
         );
         expect(env.get("x")).toBe(8);
         expect(env.get("y")).toBe(6);
@@ -57,7 +68,12 @@ describe("Runner: let statements", () => {
 
     it("Should support boolean expressions built from arithmetic and comparisons", () => {
         const { output } = runSource(
-            "let x = 5\nlet y = 2\nprint x * y > 8\nprint (x - y) == 3\nprint (x + y) != 7\n"
+`let x = 5
+let y = 2
+print x * y > 8
+print (x - y) == 3
+print (x + y) != 7
+`
         );
         expect(output).toEqual(["True", "True", "False"]);
     });
@@ -67,31 +83,53 @@ describe("Runner: let statements", () => {
     });
 
     it("Should read variables in later expressions", () => {
-        const { env } = runSource("let a = 2\nlet b = a * 3\nlet c = (a + b) * a\n");
+        const { env } = runSource(
+`let a = 2
+let b = a * 3
+let c = (a + b) * a
+`
+        );
         expect(env.get("b")).toBe(6);
         expect(env.get("c")).toBe(16);
     });
 
     it("Should print variables", () => {
-        const { output } = runSource("let a = 4\nprint a + 1\nprint a\n");
+        const { output } = runSource(
+`let a = 4
+print a + 1
+print a
+`
+        );
         expect(output).toEqual(["5", "4"]);
     });
 
     it("Should allow reassigning a variable", () => {
-        const { env } = runSource("let a = 1\nlet a = a + 1\n");
+        const { env } = runSource(
+`let a = 1
+let a = a + 1
+`
+        );
         expect(env.get("a")).toBe(2);
     });
 
     it("Should use variables in if conditions", () => {
         const { output } = runSource(
-            'let a = 3\nif a > 2:\n    print "big"\nif a > 5:\n    print "huge"\n'
+`let a = 3
+if a > 2:
+    print "big"
+if a > 5:
+    print "huge"
+`
         );
         expect(output).toEqual(["big"]);
     });
 
     it("Should resolve outer variables inside if blocks", () => {
         const { env } = runSource(
-            "let a = 1\nif a == 1:\n    let b = a + 1\n"
+`let a = 1
+if a == 1:
+    let b = a + 1
+`
         );
         expect(env.get("a")).toBe(1);
         expect(env.has("b")).toBe(false);
@@ -99,7 +137,11 @@ describe("Runner: let statements", () => {
 
     it("Should keep block-local variables isolated from the outer scope", () => {
         const { env } = runSource(
-            "let a = 1\nif a == 1:\n    let a = 10\n    let b = a + 1\n"
+`let a = 1
+if a == 1:
+    let a = 10
+    let b = a + 1
+`
         );
         expect(env.get("a")).toBe(1);
         expect(env.has("b")).toBe(false);
@@ -107,7 +149,11 @@ describe("Runner: let statements", () => {
 
     it("Should allow nested if blocks to read outer values", () => {
         const { env, output } = runSource(
-            "let a = 2\nif a > 1:\n    if a == 2:\n        print a + 3\n"
+`let a = 2
+if a > 1:
+    if a == 2:
+        print a + 3
+`
         );
         expect(output).toEqual(["5"]);
         expect(env.get("a")).toBe(2);
@@ -115,7 +161,12 @@ describe("Runner: let statements", () => {
 
     it("Should keep nested block shadowing local to the inner block", () => {
         const { env, output } = runSource(
-            "let a = 1\nif a == 1:\n    let a = 10\n    if a > 5:\n        print a\n"
+`let a = 1
+if a == 1:
+    let a = 10
+    if a > 5:
+        print a
+`
         );
         expect(output).toEqual(["10"]);
         expect(env.get("a")).toBe(1);
@@ -123,7 +174,12 @@ describe("Runner: let statements", () => {
 
     it("Should not leak inner-scope variables to outer scope after nested blocks", () => {
         const { env } = runSource(
-            "let a = 1\nif a == 1:\n    let x = 99\n    if True:\n        let y = x + 1\n"
+`let a = 1
+if a == 1:
+    let x = 99
+    if True:
+        let y = x + 1
+`
         );
         expect(env.get("a")).toBe(1);
         expect(env.has("x")).toBe(false);
@@ -204,7 +260,11 @@ if a == 2:
     });
 
     it("Should not mutate the AST when evaluating", () => {
-        const ast = parse(lex("let a = 1\nlet b = a + 1\n"));
+        const ast = parse(lex(
+`let a = 1
+let b = a + 1
+`
+        ));
         const first = new Map<string, any>();
         const second = new Map<string, any>();
         run(ast, first);
